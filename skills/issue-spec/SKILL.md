@@ -94,8 +94,8 @@ changes after that reach no stage. Give the user the URL.
 
 ## Outline
 
-**Title:** the outcome, in the project's style ("Stop `SCAN` skipping keys during a
-migration"), not the task ("Investigate SCAN").
+**Title:** the outcome, in the project's style ("Stop the importer dropping rows with an
+empty date"), not the task ("Investigate the importer").
 
 **Outcome wanted.** Who or what gets what, and how they will notice. Name whoever it is
 for: a client, an operator, another component. Whoever builds it has to show the outcome
@@ -131,7 +131,7 @@ a check reports them as noticed, not as missing.
 section out when none is open: an open question means the issue is not ready, and
 whoever builds it will stop to ask.
 
-**Builds on.** Issues that must land first, when they are known (`Depends on #127`), and
+**Builds on.** Issues that must land first, when they are known (`Depends on #42`), and
 the links that give context: issues, pull requests, documents, requirement IDs.
 
 **Supersedes.** On an issue with history: which parts of the earlier description or
