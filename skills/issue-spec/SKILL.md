@@ -1,138 +1,61 @@
 ---
 name: issue-spec
-description: "Turn the conversation, a GitHub issue and its comments into one issue that an agent, or a software factory such as Archon, can build from without asking: the outcome, evidence, what must hold, acceptance, decisions and scope. Shows the draft, and writes to GitHub only on approval."
-argument-hint: "[issue number or URL; none to file a new issue]"
+description: "Check a GitHub issue before it is ordered or built: find where its body and later comments disagree, acceptance lines that cannot be met or checked, and claims the code no longer bears out, each with its source, and propose the smallest edits. Without an issue, write one from the conversation in the project's own format."
+argument-hint: "[issue number or URL; none to write a new issue from the conversation]"
 disable-model-invocation: true
 ---
 
 # Issue spec
 
-Write the issue that whoever builds this will work from: a person, an agent, or a factory
-that orders the issue and then triages, splits, plans, builds and checks it by itself. Do not
-interview the user. Synthesise what the conversation, the issue, its comments and the
-code already say, and ask only about a contradiction you cannot settle.
+The user's issues are already grounded: reproducers, measurements and decisions from a
+conversation. Do not restyle them or re-argue them. Find only what would make whoever builds
+the issue build the wrong thing or be unable to show it is done, and propose the smallest
+fix.
 
-The issue says **what** and **why**, and how anyone can tell it is done. It never says
-**how**: whoever builds it reads the code, weighs the ways to build it and chooses. A design
-in the issue steers that choice before anyone has read the code, and a factory's checks
-then hold the change to it.
+## Rules
 
-## Steps
+- **Cite everything.** Each finding names its source: a comment's link, a quoted line of the
+  body, a GitHub link to a line at a commit, or a command and what it printed. Nothing from
+  memory or general knowledge. What you cannot cite, leave out, however likely it seems.
+- **Report only what changes the outcome.** A finding is one of:
+  1. **Contradiction:** the body says one thing and a later comment or the conversation
+     decided another, so the body would mislead.
+  2. **Can't be met or checked:** an acceptance line that the sources show is impossible, or
+     that can only be checked after merge.
+  3. **Out of date:** a claim the code at `origin/<default branch>` contradicts.
+- **Not findings:** wording, headings, structure, roles or names, how sure a claim is,
+  anything missing that the issue does not need, and questions whose answer would not
+  change what gets built. Trust the user's evidence; do not re-run or re-check it.
+- **Few is normal.** An issue with no findings is the expected result. Say so in one line.
 
-### 1. Gather
+## With an issue
 
-1. `gh repo view --json nameWithOwner,url` for the repository. Run `gh` from the project's
-   checkout.
-2. Read the project's own rules for issues: the parts of `CONTRIBUTING.md`, `CLAUDE.md` and
-   `AGENTS.md` that say how to raise or write one. Where they name a section or a
-   wording (such as "Expected outcome"), use theirs.
-3. **With an issue:** `gh issue view <n> --comments`, and
-   `gh issue view <n> --json title,body,author,labels,comments,url`. Read every comment: what
-   was found or decided after the description is often only there. Then read what the issue
-   links to: other issues and pull requests, documents and IDs it cites (grep the repository
-   for them), and code at the commit it names.
-4. **Without one:** search the open issues for this work with two or three wordings
-   (`gh issue list --state open --search "<words>"`), and read the likely matches with
-   their comments. When one already covers it, tell the user and work on that issue
-   instead.
-5. `gh label list` for the labels the repository has.
+1. From the project's checkout: `gh issue view <n> --json title,body,author,comments,url`,
+   and `git fetch`. Read the body and every comment. Follow a link only when a finding
+   depends on it.
+2. Check claims about the code against `origin/<default branch>` with `git show` or
+   `git grep`: the body's, and any you carry into the body from a comment. Only where a
+   claim is cheap to check and would matter if wrong.
+3. Report the findings, each in two or three lines: what, the source, and the edit. Then the
+   proposed edits to the body, as the lines that change, before and after. The usual fix is
+   to the acceptance lines, since they are what the work is held to: change one to match a
+   later decision, or add one for work a decision added. Edit other text only where it would
+   mislead the build; leave stale history alone.
+4. Ask about a finding only when its fix is the user's choice. Ask about all of them at once,
+   and end by asking whether to apply the edits.
+5. Write nothing to GitHub until the user agrees. Then edit their own issue's body
+   (`gh issue edit <n> --body-file <file>`), changing only the agreed lines. On someone
+   else's issue, post the edits as one comment instead.
 
-### 2. Reconcile
+## Without an issue
 
-List every claim from the description, each comment (who, when) and the conversation:
-each finding, measurement, decision, requirement and question. Then:
+Write the issue from the conversation, in the format the project's `CONTRIBUTING.md` or
+`CLAUDE.md` asks for, and in the style of the user's recent issues
+(`gh issue list --author @me --limit 5`, then read one or two). Keep every reproducer and
+measurement as the conversation produced it, with its commit. The issue says what and why,
+and how to tell it is done. It leaves the design to whoever builds it, except where the
+user decided it. Search the open issues for overlap first.
 
-- Where two disagree, the later decision holds. Note which earlier text it replaces, so the
-  issue can say so: whoever builds it reads the old text too.
-- Mark how each claim is known: **measured** (by whom, at which commit), **read in the
-  code** (file and line at a commit), **reported** (by whom), or **not checked**. Where
-  a claim is cheap to check against the code at `HEAD`, check it and say so. Do not run
-  long experiments, and never present a guess as a finding.
-- A question the conversation settled is a decision now: record it with its reason.
-- A contradiction you cannot settle from these sources is the one thing to ask the user
-  about. Ask about all of them in one message.
-
-### 3. Write
-
-Use the outline below. Leave out a section only where it says so.
-
-### 4. Check the draft
-
-- Each acceptance line is a result someone else can check: a command, a reply, a count, a
-  behaviour under stated conditions. "More reliable" is not one.
-- It names no files to change, functions to add, design options, test approach or order
-  of work. Code appears only as evidence of the problem, at a commit.
-- It is one issue. A large piece of work stays whole: whoever builds it decides how to cut
-  it. When the user wants a particular cut, write it under **Decided**.
-- It is called a PRD only when it states a hypothesis (if we ship this, what changes), the
-  signal that shows it, with the command that measures it, and the threshold, with the
-  window it is judged over. Otherwise do not use the word.
-- Every claim says how it is known.
-- It reads as a normal issue for the project's people. Name no tool, factory, policy or
-  agent process.
-- It holds no secret, credential or private detail from the conversation.
-
-### 5. Show it, then write it
-
-Show the user the title, the label and the full text. Say where it will go: the issue's
-body, a comment, or a new issue (below). Write nothing to GitHub until they agree.
-
-- **An issue the user opened** (its author is `gh api user --jq .login`): replace the body
-  with `gh issue edit <n> --body-file <file>`, and the title when it changed. GitHub keeps
-  the earlier body in its edit history.
-- **Someone else's issue:** post the spec as a comment whose first line is
-  `<!-- issue-spec -->`. When the user already has a comment starting with that marker on
-  the issue, update it instead (`gh api` on `issues/comments/<id>`). Do not change
-  their title or body.
-- **No issue:** `gh issue create --title <title> --body-file <file>`.
-
-Add one type label that the repository already has (for example `bug`, `enhancement`,
-`documentation` or `testing`). Do not create a label without asking. Never add a label that
-starts work or orders the issue, such as `factory`, and do not order it yourself: the
-user orders it when it is ready. A factory reads the issue as it is when ordered, so
-changes after that reach no stage. Give the user the URL.
-
-## Outline
-
-**Title:** the outcome, in the project's style ("Stop the importer dropping rows with an
-empty date"), not the task ("Investigate the importer").
-
-**Outcome wanted.** Who or what gets what, and how they will notice. Name whoever it is
-for: a client, an operator, another component. Whoever builds it has to show the outcome
-reaches them, not only that tests pass.
-
-**Problem.** What happens today, against what should. Then the evidence, each item marked
-with how it is known:
-
-- To reproduce: the commit, the setup, the steps or a script, what was expected and what
-  happened. Whoever builds it runs this first.
-- What was not reproduced, what was tried, and what points to it anyway.
-
-**Why it matters.** Who it costs, how often, how badly. Cite the requirement, document or
-user report it rests on.
-
-**What must hold.** The rules the result must keep, including under failure: invariants,
-compatibility, limits, and properties already agreed for a model or protocol. Only what
-the sources say: do not invent properties. When the project requires something before
-code (a model, a measurement), name what exists and what was agreed.
-
-**Expected outcome.** A checklist of acceptance lines, each checkable by someone else. Each
-line follows from the outcome or from what must hold.
-
-**Decided.** Each decision already made, why, and who made it or where (a comment, a
-meeting, this conversation). A decision written here is not asked again. Leave this
-section out when nothing was decided.
-
-**Not in this item.** What it deliberately leaves alone: next to it, tempting to fix in the
-same change, or split off to another issue (link it). Whoever builds it leaves these, and
-a check reports them as noticed, not as missing.
-
-**Open questions.** Each question still open, and what its answer would change. Leave the
-section out when none is open: an open question means the issue is not ready, and
-whoever builds it will stop to ask.
-
-**Builds on.** Issues that must land first, when they are known (`Depends on #42`), and
-the links that give context: issues, pull requests, documents, requirement IDs.
-
-**Supersedes.** On an issue with history: which parts of the earlier description or
-comments this replaces, linked, in one line each. Leave it out on a new issue.
+Show the draft, and create it (`gh issue create`) only when the user agrees. Add a type
+label the repository already has. Never add a label that starts work, such as `factory`,
+and do not order the issue.
