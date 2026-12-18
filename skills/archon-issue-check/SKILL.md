@@ -1,11 +1,11 @@
 ---
-name: issue-spec
+name: archon-issue-check
 description: "Check a GitHub issue before it is ordered or built: find where its body and later comments disagree, acceptance lines that cannot be met or checked, and claims the code no longer bears out, each with its source, and propose the smallest edits."
 argument-hint: "<issue number or URL>"
 disable-model-invocation: true
 ---
 
-# Issue spec
+# Archon issue check
 
 The user's issues are already grounded: reproducers, measurements and decisions, in the
 body and the comments. Those are your only sources besides the code. Do not restyle the

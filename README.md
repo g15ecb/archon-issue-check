@@ -1,6 +1,6 @@
-# issue-spec
+# archon-issue-check
 
-A light skill for Claude Code and other agents. `/issue-spec <issue>` checks a GitHub issue
+A light skill for Claude Code and other agents. `/archon-issue-check <issue>` checks a GitHub issue
 before it is ordered or built. It works only from the issue (its title, body and comments) and
 the code on the default branch, and reports only what would send a build the wrong way:
 
@@ -16,9 +16,9 @@ starts with a note that it is the reference and names each comment it already in
 reader who sees the comments after the body, with no dates, does not take them as newer.
 
 ```bash
-npx skills add g15ecb/issue-spec -g -a claude-code -y
+npx skills add g15ecb/archon-issue-check -g -a claude-code -y
 ```
 
 It was shaped by what [Archon](https://github.com/dynamous-community/archon-software-factory)'s
 software factory reads from an ordered issue: the title, the body and every comment, as they are
-when ordered.
+when ordered. It is not part of Archon.
