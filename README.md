@@ -1,15 +1,24 @@
 # issue-spec
 
-A light skill for Claude Code and other agents. `/issue-spec #n` checks an issue before it is
-ordered or built, and reports only what would send a build the wrong way: where the body and
-later comments disagree, acceptance lines that cannot be met or checked, and claims the code
-no longer bears out. Each finding cites its source, and it proposes the smallest edits.
+A light skill for Claude Code and other agents. `/issue-spec <issue>` checks a GitHub issue
+before it is ordered or built. It works only from the issue (its title, body and comments) and
+the code on the default branch, and reports only what would send a build the wrong way:
 
-It writes to GitHub only when you agree.
+- the title or body says one thing, and a later comment decided another;
+- an acceptance line that cannot be met, or can only be checked after merge;
+- a claim about the code that the code no longer bears out.
+
+Each finding cites its source: a comment, a quoted line of the body, or a line of code at a
+commit. Nothing comes from memory. An issue with no findings is the normal result.
+
+It proposes the smallest edits to the body and makes them only when you agree. An edited body
+starts with a note that it is the reference and names each comment it already includes, so a
+reader who sees the comments after the body, with no dates, does not take them as newer.
 
 ```bash
 npx skills add g15ecb/issue-spec -g -a claude-code -y
 ```
 
 It was shaped by what [Archon](https://github.com/dynamous-community/archon-software-factory)'s
-software factory reads from an ordered issue: the body and every comment, as they are when ordered.
+software factory reads from an ordered issue: the title, the body and every comment, as they are
+when ordered.
