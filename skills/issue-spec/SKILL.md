@@ -18,8 +18,8 @@ thing or be unable to show it is done, and propose the smallest fix.
   body, a GitHub link to a line at a commit, or a command and what it printed. Nothing from
   memory or general knowledge. What you cannot cite, leave out, however likely it seems.
 - **Report only what changes the outcome.** A finding is one of:
-  1. **Contradiction:** the body says one thing and a later comment decided another, so the
-     body would mislead.
+  1. **Contradiction:** the title or body says one thing and a later comment decided
+     another, so it would mislead.
   2. **Can't be met or checked:** an acceptance line that the sources show is impossible, or
      that can only be checked after merge.
   3. **Out of date:** a claim the code at `origin/<default branch>` contradicts.
@@ -44,5 +44,9 @@ thing or be unable to show it is done, and propose the smallest fix.
 4. Ask about a finding only when its fix is the user's choice. Ask about all of them at once,
    and end by asking whether to apply the edits.
 5. Write nothing to GitHub until the user agrees. Then edit their own issue's body
-   (`gh issue edit <n> --body-file <file>`), changing only the agreed lines. On someone
+   (`gh issue edit <n> --body-file <file>`), changing only the agreed lines. Put one line
+   at its top, replacing any earlier one: "Brought up to date with the first <N> comments
+   below on <date>; where they differ, this description holds. Later comments are newer."
+   A reader may see the comments after the body, with no dates, so without it they look
+   newer than the edit. On someone
    else's issue, post the edits as one comment instead.
