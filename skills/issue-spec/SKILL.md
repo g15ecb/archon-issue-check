@@ -44,9 +44,19 @@ thing or be unable to show it is done, and propose the smallest fix.
 4. Ask about a finding only when its fix is the user's choice. Ask about all of them at once,
    and end by asking whether to apply the edits.
 5. Write nothing to GitHub until the user agrees. Then edit their own issue's body
-   (`gh issue edit <n> --body-file <file>`), changing only the agreed lines. Put one line
-   at its top, replacing any earlier one: "Brought up to date with the first <N> comments
-   below on <date>; where they differ, this description holds. Later comments are newer."
-   A reader may see the comments after the body, with no dates, so without it they look
-   newer than the edit. On someone
-   else's issue, post the edits as one comment instead.
+   (`gh issue edit <n> --body-file <file>`), changing only the agreed lines. At its top,
+   replacing any earlier such note, put this note, with a line for every comment so far
+   (`gh api repos/<owner>/<repo>/issues/<n>/comments` gives each one's author, time and
+   link):
+
+   ```
+   > **This description is the reference.** It already includes the first <N> comments
+   > below, so where they differ, this description holds:
+   > - <login>, <YYYY-MM-DD HH:MM> UTC ([comment](<link>))
+   >
+   > Comments after these are newer than this description.
+   ```
+
+   A reader may see the comments after the body with no dates, so without the note they
+   look newer than the edit. On someone else's issue, post the edits as one comment
+   instead.
