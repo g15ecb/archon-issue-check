@@ -11,7 +11,10 @@ the code on the default branch, and reports only what would send a build the wro
 Each finding cites its source: a comment, a quoted line of the body, or a line of code at a
 commit. Nothing comes from memory. An issue with no findings is the normal result.
 
-It proposes the smallest edits to the body and makes them only when you agree. An edited body
+It proposes the smallest edits to the body and always presents an **Approve / Request changes**
+review, even when there are no findings. In Claude Code this uses its native interactive question
+UI. Requesting changes requires a comment; the skill revises the review and asks for approval
+again without writing to GitHub. Only explicit approval permits the proposed edits. An edited body
 starts with a note that it is the reference and names each comment it already includes, so a
 reader who sees the comments after the body, with no dates, does not take them as newer.
 
